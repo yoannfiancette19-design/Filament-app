@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Filament</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: white;
+}
+#result {
+  font-size: 28px;
+  margin-top: 20px;
+}
+.low {
+  color: red;
+}
+.ok {
+  color: green;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Scanner Filament</h2>
+<div id="reader" style="width:300px; margin:auto;"></div>
+<p id="result"></p>
+
+<script>
+const database = {
+  "PLA_NOIR_001": {
+    poidsInitial: 1000,
+    poidsRestant: 720,
+    seuilMin: 150,
+    couleur: "black"
+  }
+};
+
+function onScanSuccess(decodedText) {
+
+  const data = database[decodedText];
+
+  if(data) {
+    const percent = Math.round((data.poidsRestant / data.poidsInitial) * 100);
+    document.body.style.background = data.couleur;
+
+    const result = document.getElementById("result");
+
+    result.innerHTML = 
+      percent + "% restant<br>" +
+      data.poidsRestant + " g restants";
+
+    if(data.poidsRestant < data.seuilMin) {
+      result.className = "low";
+    } else {
+      result.className = "ok";
+    }
+  }
+}
+
+new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 })
+  .render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
